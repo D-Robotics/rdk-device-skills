@@ -6,13 +6,14 @@
       "id": 1,
       "name": "act-to-s100-deploy",
       "prompt": "我训练好了一个 SO-101 的 ACT 策略,想部署到 RDK S100 上跑,完整流程是什么?",
-      "expected_output": "Three-stage ACT flow: export to ONNX (export_bpu_actpolicy.py, type nash-e), compile to .hbm in OE Docker via build_all.sh, then bpu_control_robot.py on board. Uses upstream lerobot v0.5.2 / s100 branch, not the fork.",
+      "expected_output": "Three-stage ACT flow: export to ONNX (export_bpu_actpolicy.py, type nash-e), compile to .hbm in OE Docker via build_all.sh, then bpu_control_robot.py on board. Uses upstream lerobot v0.5.2 / s100 branch, not the fork. Checks the follower configuration and calibration ID for the SO-101 before starting control.",
       "files": [],
       "assertions": [
         { "id": "1a", "text": "Uses export_bpu_actpolicy.py to produce ONNX, then build_all.sh in the OE Docker toolchain (x86 host) to produce .hbm, then bpu_control_robot.py on the board." },
         { "id": "1b", "text": "States march/type = nash-e for S100." },
         { "id": "1c", "text": "Says to use the upstream huggingface/lerobot (v0.5.2) s100 branch, NOT the D-Robotics/lerobot fork (or only uses the fork for the legacy stable/v2.1 path)." },
-        { "id": "1d", "text": "Notes that arm assembly / calibration / data collection are upstream LeRobot and out of scope for this deployment repo." }
+        { "id": "1d", "text": "Notes that arm assembly / calibration / data collection are upstream LeRobot and out of scope for this deployment repo." },
+        { "id": "1e", "text": "Identifies SO100Follower in the s100 example and advises matching its ID to the SO-101 calibration and checking that the corresponding calibration file is available on the board." }
       ]
     },
     {
