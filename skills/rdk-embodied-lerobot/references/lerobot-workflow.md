@@ -169,6 +169,10 @@ make -j$(nproc)
 
 ### A.6 Run the control loop
 
+Check the follower configuration **before** running the command. The [`s100` script](https://github.com/D-Robotics/rdk_LeRobot_tools/blob/09ef9cbb6b81b40f35933de05878f61e902f9bef/bpu_control_robot.py#L313-L328) and [`s600` script](https://github.com/D-Robotics/rdk_LeRobot_tools/blob/a32de276bc1681a2b1531012de111eaa1c16acb6/models/act/bpu_control_robot.py#L298-L313) both use `SO100Follower(SO100FollowerConfig(...))` with `id="so100_follower"`. On `s600`, the root script forwards to `models/act/bpu_control_robot.py`. Edit the configuration there. The [legacy `stable` script](https://github.com/D-Robotics/rdk_LeRobot_tools/blob/326ea043be204de25223d95c7d918efe8672dc66/bpu_control_robot.py#L93) calls `make_robot("so101")`.
+
+For an SO-101, check the follower configuration against the arm you calibrated. In LeRobot 0.5.2, [the follower classes are aliases](https://github.com/huggingface/lerobot/blob/4eecbad32b0380c64bd5574bbf74e56e5255bdea/src/lerobot/robots/so_follower/so_follower.py#L232-L233). LeRobot [looks up calibration by ID](https://github.com/huggingface/lerobot/blob/4eecbad32b0380c64bd5574bbf74e56e5255bdea/src/lerobot/robots/robot.py#L48-L56), so changing the class name alone still selects the same calibration file. Set the example's `id` to the one used for your arm and confirm that the board can read `<id>.json` in LeRobot's calibration directory.
+
 ```bash
 python bpu_control_robot.py --bpu-act-path ./bpu_output
 ```
@@ -183,7 +187,7 @@ python bpu_control_robot.py --bpu-act-path ./bpu_output
 | `--camera-name` | `front` | must match a camera name baked into the model |
 | `--camera-width` / `--camera-height` | `640` / `480` | capture resolution |
 
-Default robot is `so101` (`make_robot("so101")` — edit the code to use another arm). **Verify correctness** by comparing the board's BPU output against `new_actions.npy` from the export step before trusting the arm.
+**Verify correctness** by comparing the board's BPU output against `new_actions.npy` from the export step before trusting the arm.
 
 ### A.7 Key files
 

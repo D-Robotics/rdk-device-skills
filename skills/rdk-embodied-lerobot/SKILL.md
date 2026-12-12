@@ -68,11 +68,11 @@ Pick the path first, then the branch — they pin different LeRobot versions and
 6. On the board, set up the runtime (branch-specific — see the pitfalls table for the Python-3.12 trap):
    - **s600 branch:** clone upstream lerobot + tools (`git checkout s600`), `pip install -e ".[feetech]"`, `pip install hbm-runtime`.
    - **s100 branch:** Python **3.12** venv, then **build the bundled `bpu_runtime/` C++ pybind11 extension** — the PyPI `hbm-runtime` wheel is Python-3.10-only and won't import. It builds `bpu_act_runtime.*.so` exposing `BPUACTRuntime`, a drop-in for `hbm_runtime.HB_HBMRuntime`.
-7. Run the control loop:
+7. **Check the follower before starting the control loop.** The `s100` and `s600` ACT examples use `SO100Follower` with `id="so100_follower"`. For an SO-101, match the ID to the one used for calibration and confirm that the board can read the corresponding `<id>.json` file. Changing `--robot-port` leaves the ID unchanged. Only the legacy `stable` example calls `make_robot("so101")`.
    ```bash
    python bpu_control_robot.py --bpu-act-path ./bpu_output
    ```
-   Key flags: `--bpu-act-path` (dir with `.hbm` + `.npy`), `--fps` (default 30), `--inference-time` (run seconds), `--robot-port` (default `/dev/ttyACM0`), `--camera-index/--camera-name` (default `front`). Default robot is **`so101`** (change `make_robot("so101")` in code for another arm).
+   Key flags: `--bpu-act-path` (dir with `.hbm` + `.npy`), `--fps` (default 30), `--inference-time` (run seconds), `--robot-port` (default `/dev/ttyACM0`), `--camera-index/--camera-name` (default `front`).
 8. **Verify correctness:** compare board BPU output against `new_actions.npy` from the export step before trusting the arm.
 
 ## Workflow B — Pi0 / openpi VLA (client-server, S600)
@@ -93,7 +93,7 @@ Steps: download HBM + `norm_stats.json` → `conda create -n s600_pi0 python=3.1
 ## Worked examples
 
 **Example 1 — "我训练好了一个 SO-101 的 ACT 策略,怎么部署到 RDK S100 上?"**
-Walk Workflow A. Stage 1: clone **upstream** `huggingface/lerobot` (not the fork) + `rdk_LeRobot_tools` `s100` branch, set `type: nash-e` and `act_path` in the export YAML, run `export_bpu_actpolicy.py` → two ONNX submodels. Stage 2: in OE 3.7.0 Docker run `build_all.sh` → `bpu_output/*.hbm`. Stage 3: on the board build the `bpu_runtime/` C++ extension (Python 3.12, PyPI hbm-runtime won't import), then `python bpu_control_robot.py --bpu-act-path ./bpu_output`. Note that arm assembly/calibration/data collection are upstream LeRobot, not this repo.
+Walk Workflow A. Stage 1: clone **upstream** `huggingface/lerobot` (not the fork) + `rdk_LeRobot_tools` `s100` branch, set `type: nash-e` and `act_path` in the export YAML, run `export_bpu_actpolicy.py` → two ONNX submodels. Stage 2: in OE 3.7.0 Docker run `build_all.sh` → `bpu_output/*.hbm`. Stage 3: on the board build the `bpu_runtime/` C++ extension (Python 3.12, PyPI hbm-runtime won't import). Check that the `SO100Follower` ID matches your SO-101 calibration and that the board has the matching calibration file before running `python bpu_control_robot.py --bpu-act-path ./bpu_output`. Note that arm assembly/calibration/data collection are upstream LeRobot, not this repo.
 
 **Example 2 — "S600 上跑 ACT,march 填什么?跟 S100 一样吗?"**
 No — S600 uses **`nash-p`** (S100 uses `nash-e`), via the `rdk_LeRobot_tools` **`s600`** branch and `bpu_export_config_s600_calfix.yaml`. Both need OE 3.7.0. S600 board-side install uses `pip install hbm-runtime` directly (the Python-3.12 C++ extension build is the s100-branch path). Artifact is `.hbm` either way.
